@@ -1,0 +1,22 @@
+# Visual Studio / C# build artifacts
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.userprefs
+.vs/
+bin/
+Source/**/obj/
+Source/**/bin/
+
+# Keep compiled mod DLLs in Assemblies folder (required for RimWorld)
+!Assemblies/*.dll
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Rider
+.idea/
+
