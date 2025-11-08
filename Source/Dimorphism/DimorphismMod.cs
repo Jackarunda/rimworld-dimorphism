@@ -19,7 +19,7 @@ namespace Dimorphism {
         public float maleIncomingDamageMultiplier = 0.90f;
         public float malePainShockThresholdMultiplier = 1.10f;
         public float maleMassMultiplier = 1.20f;
-        public float maleMeleeDamageMultiplier = 1.30f;
+        public float maleMeleeDamageMultiplier = 1.20f;
         public float maleAlcoholMoodMultiplier = 1.30f;
 
         // Female stat buffs
@@ -40,7 +40,7 @@ namespace Dimorphism {
             Scribe_Values.Look(ref maleIncomingDamageMultiplier, "maleIncomingDamageMultiplier", 0.90f);
             Scribe_Values.Look(ref malePainShockThresholdMultiplier, "malePainShockThresholdMultiplier", 1.10f);
             Scribe_Values.Look(ref maleMassMultiplier, "maleMassMultiplier", 1.20f);
-            Scribe_Values.Look(ref maleMeleeDamageMultiplier, "maleMeleeDamageMultiplier", 1.30f);
+            Scribe_Values.Look(ref maleMeleeDamageMultiplier, "maleMeleeDamageMultiplier", 1.20f);
             Scribe_Values.Look(ref maleAlcoholMoodMultiplier, "maleAlcoholMoodMultiplier", 1.30f);
             Scribe_Values.Look(ref femaleBeautyAddition, "femaleBeautyAddition", 1);
             Scribe_Values.Look(ref femaleSkipViolenceChance, "femaleSkipViolenceChance", 0.75f);
