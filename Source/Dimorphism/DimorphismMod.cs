@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Reflection;
+using System.Linq;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -13,20 +14,23 @@ namespace Dimorphism {
         // Skills
         public float skillMultiplier = 1.1f;
 
+        // Universal buffs
+        public float shootingAccuracyMultiplier = 1.30f;
+
         // Male stat buffs
         public float maleCarryingCapacityMultiplier = 1.10f;
         public float maleMoveSpeedMultiplier = 1.10f;
         public float maleIncomingDamageMultiplier = 0.90f;
         public float malePainShockThresholdMultiplier = 1.10f;
         public float maleMassMultiplier = 1.20f;
-        public float maleMeleeDamageMultiplier = 1.20f;
+        public float maleMeleeDamageMultiplier = 1.30f;
         public float maleAlcoholMoodMultiplier = 1.30f;
 
         // Female stat buffs
         public int femaleBeautyAddition = 1;
         public float femaleSkipViolenceChance = 0.75f;
         public float femaleHungerRateMultiplier = 0.80f;
-        public int femaleNearChildMoodBonus = 10;
+        public int femaleNearChildMoodBonus = 20; // 20 = 2x multiplier (default)
         public float femaleComfortBeautyMoodMultiplier = 1.30f;
         
         // Raid gender ratios
@@ -35,17 +39,18 @@ namespace Dimorphism {
         public override void ExposeData() {
             base.ExposeData();
             Scribe_Values.Look(ref skillMultiplier, "skillMultiplier", 1.1f);
+            Scribe_Values.Look(ref shootingAccuracyMultiplier, "shootingAccuracyMultiplier", 1.30f);
             Scribe_Values.Look(ref maleCarryingCapacityMultiplier, "maleCarryingCapacityMultiplier", 1.30f);
             Scribe_Values.Look(ref maleMoveSpeedMultiplier, "maleMoveSpeedMultiplier", 1.10f);
             Scribe_Values.Look(ref maleIncomingDamageMultiplier, "maleIncomingDamageMultiplier", 0.90f);
             Scribe_Values.Look(ref malePainShockThresholdMultiplier, "malePainShockThresholdMultiplier", 1.10f);
             Scribe_Values.Look(ref maleMassMultiplier, "maleMassMultiplier", 1.20f);
-            Scribe_Values.Look(ref maleMeleeDamageMultiplier, "maleMeleeDamageMultiplier", 1.20f);
+            Scribe_Values.Look(ref maleMeleeDamageMultiplier, "maleMeleeDamageMultiplier", 1.30f);
             Scribe_Values.Look(ref maleAlcoholMoodMultiplier, "maleAlcoholMoodMultiplier", 1.30f);
             Scribe_Values.Look(ref femaleBeautyAddition, "femaleBeautyAddition", 1);
             Scribe_Values.Look(ref femaleSkipViolenceChance, "femaleSkipViolenceChance", 0.75f);
             Scribe_Values.Look(ref femaleHungerRateMultiplier, "femaleHungerRateMultiplier", 0.80f);
-            Scribe_Values.Look(ref femaleNearChildMoodBonus, "femaleNearChildMoodBonus", 10);
+            Scribe_Values.Look(ref femaleNearChildMoodBonus, "femaleNearChildMoodBonus", 20);
             Scribe_Values.Look(ref femaleComfortBeautyMoodMultiplier, "femaleComfortBeautyMoodMultiplier", 1.30f);
             Scribe_Values.Look(ref raidFemaleProbability, "raidFemaleProbability", 0.25f);
         }
@@ -80,6 +85,17 @@ namespace Dimorphism {
             listingStandard.Label($"Skill Multiplier: {settings.skillMultiplier:F2}");
             settings.skillMultiplier = listingStandard.Slider(settings.skillMultiplier, 1.0f, 2.0f);
             listingStandard.Label("Men: Construction, Mining, Shooting and Melee. Women: Animals, Artistic, Medical, Plants, Cooking and Social.", -1f);
+            listingStandard.Gap();
+            listingStandard.Gap();
+
+            // Universal buffs
+            Text.Font = GameFont.Medium;
+            listingStandard.Label("Universal Stat Multipliers");
+            Text.Font = GameFont.Small;
+            listingStandard.Gap();
+
+            listingStandard.Label($"Shooting Accuracy: {settings.shootingAccuracyMultiplier:F2}");
+            settings.shootingAccuracyMultiplier = listingStandard.Slider(settings.shootingAccuracyMultiplier, 1.0f, 3.0f);
             listingStandard.Gap();
             listingStandard.Gap();
 
@@ -140,9 +156,9 @@ namespace Dimorphism {
             settings.femaleHungerRateMultiplier = listingStandard.Slider(settings.femaleHungerRateMultiplier, 0.5f, 1.0f);
             listingStandard.Gap();
             
-            listingStandard.Label($"Near Child Mood Bonus: +{settings.femaleNearChildMoodBonus}");
-            settings.femaleNearChildMoodBonus = (int)listingStandard.Slider(settings.femaleNearChildMoodBonus, 0f, 20f);
-            listingStandard.Label("Mood bonus for women within 20 tiles of colony children under 13 years old. Children also get this same bonus when near other children.", -1f);
+            listingStandard.Label($"Happy Youngsters Mood Boost Multiplier: {settings.femaleNearChildMoodBonus / 10f:F1}x");
+            settings.femaleNearChildMoodBonus = (int)listingStandard.Slider(settings.femaleNearChildMoodBonus, 0f, 30f);
+            listingStandard.Label("Multiplier for the 'Happy Youngsters' mood buff from Biotech.", -1f);
             listingStandard.Gap();
             
             listingStandard.Label($"Comfort/Beauty Mood Boost: {settings.femaleComfortBeautyMoodMultiplier:F2}");
@@ -175,6 +191,7 @@ namespace Dimorphism {
     public static class DimorphismInit {
 		// Configuration - now reads from mod settings
         public static float SkillMultiplier => DimorphismMod.settings.skillMultiplier;
+        public static float ShootingAccuracyMultiplier => DimorphismMod.settings.shootingAccuracyMultiplier;
         public static float MaleCarryingCapacityMultiplier => DimorphismMod.settings.maleCarryingCapacityMultiplier;
         public static float MaleMoveSpeedMultiplier => DimorphismMod.settings.maleMoveSpeedMultiplier;
         public static float MaleIncomingDamageMultiplier => DimorphismMod.settings.maleIncomingDamageMultiplier;
@@ -213,6 +230,23 @@ namespace Dimorphism {
             var harmony = new Harmony("jackarunda.dimorphism");
             harmony.PatchAll(Assembly.GetExecutingAssembly());
 
+            // Manually patch ShotReport.HitFactorFromShooter - this is the actual method name!
+            // Signature: HitFactorFromShooter(Thing, Single, Nullable`1)
+            try {
+                MethodBase hitChanceMethod = typeof(ShotReport).GetMethod("HitFactorFromShooter", 
+                    BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
+                    null, new Type[] { typeof(Thing), typeof(float), typeof(float?) }, null);
+                
+                if (hitChanceMethod != null) {
+                    harmony.Patch(hitChanceMethod, postfix: new HarmonyMethod(typeof(ShotReport_HitChanceFactor_Patch), nameof(ShotReport_HitChanceFactor_Patch.Postfix)));
+                    Log.Message("[Dimorphism] Shooting accuracy patch applied to HitFactorFromShooter");
+                } else {
+                    Log.Warning("[Dimorphism] Shooting accuracy patch failed - HitFactorFromShooter method not found");
+                }
+            } catch (Exception ex) {
+                Log.Warning($"[Dimorphism] Failed to patch shooting accuracy: {ex.Message}\n{ex.StackTrace}");
+            }
+
             Log.Message("[Dimorphism] Harmony patches applied");
         }
 
@@ -246,7 +280,7 @@ namespace Dimorphism {
             if (!applyPostProcess || thing == null || stat == null) return;
 
             Pawn pawn = thing as Pawn;
-            if (pawn == null || pawn.gender == Gender.None) return;
+            if (pawn == null) return;
             
             // Only apply to humanlike pawns (not animals)
             if (!pawn.RaceProps.Humanlike) return;
@@ -254,8 +288,12 @@ namespace Dimorphism {
             // Only apply to adults (age >= 13)
             if (pawn.ageTracker != null && pawn.ageTracker.AgeBiologicalYears < 13) return;
 
-            float multiplier = DimorphismInit.GetGenderStatMultiplier(stat, pawn.gender);
-            __result *= multiplier;
+
+            // Gender-specific stat multipliers
+            if (pawn.gender != Gender.None) {
+                float multiplier = DimorphismInit.GetGenderStatMultiplier(stat, pawn.gender);
+                __result *= multiplier;
+            }
         }
     }
 
@@ -266,7 +304,7 @@ namespace Dimorphism {
             if (!req.HasThing) return;
 
             Pawn pawn = req.Thing as Pawn;
-            if (pawn == null || pawn.gender == Gender.None) return;
+            if (pawn == null) return;
             
             // Only apply to humanlike pawns (not animals)
             if (!pawn.RaceProps.Humanlike) return;
@@ -275,11 +313,16 @@ namespace Dimorphism {
             if (pawn.ageTracker != null && pawn.ageTracker.AgeBiologicalYears < 13) return;
 
             StatDef stat = (StatDef)AccessTools.Field(typeof(StatWorker), "stat").GetValue(__instance);
-            string explanation = DimorphismInit.GetGenderStatExplanation(stat, pawn.gender);
-            if (!string.IsNullOrEmpty(explanation)) {
-                StringBuilder sb = new StringBuilder(__result);
-                sb.AppendLine(explanation);
-                __result = sb.ToString();
+            
+            
+            // Gender-specific stat explanations
+            if (pawn.gender != Gender.None) {
+                string explanation = DimorphismInit.GetGenderStatExplanation(stat, pawn.gender);
+                if (!string.IsNullOrEmpty(explanation)) {
+                    StringBuilder sb = new StringBuilder(__result);
+                    sb.AppendLine(explanation);
+                    __result = sb.ToString();
+                }
             }
         }
     }
@@ -523,131 +566,6 @@ namespace Dimorphism {
         }
     }
 
-    // System for giving women mood buff when near children
-    [StaticConstructorOnStartup]
-    public static class ChildProximityMoodSystem {
-        public static ThoughtDef NearChildThought;
-        public static ThoughtDef ChildNearOtherChildrenThought;
-        public const int CHECK_INTERVAL = 250; // Check every 250 ticks (~4 seconds)
-        public const float CHILD_PROXIMITY_RADIUS = 20f;
-
-        static ChildProximityMoodSystem() {
-            // Create a custom ThoughtDef for adult women being near children
-            NearChildThought = new ThoughtDef {
-                defName = "Dimorphism_NearChild",
-                thoughtClass = typeof(Thought_Memory),
-                durationDays = 0.125f, // Lasts 3 hours, will be refreshed if still near children
-                stackLimit = 1,
-                stages = new List<ThoughtStage> {
-                    new ThoughtStage {
-                        label = "near children",
-                        description = "Our colony's children are so adorable.",
-                        baseMoodEffect = 0f // Will be set dynamically
-                    }
-                }
-            };
-
-            // Create a custom ThoughtDef for children being near other children
-            ChildNearOtherChildrenThought = new ThoughtDef {
-                defName = "Dimorphism_ChildNearOtherChildren",
-                thoughtClass = typeof(Thought_Memory),
-                durationDays = 0.125f, // Lasts 3 hours, will be refreshed if still near other children
-                stackLimit = 1,
-                stages = new List<ThoughtStage> {
-                    new ThoughtStage {
-                        label = "near other children",
-                        description = "I love having friends to play with!",
-                        baseMoodEffect = 0f // Will be set dynamically
-                    }
-                }
-            };
-
-            // Manually inject the defs into the game's database
-            DefDatabase<ThoughtDef>.Add(NearChildThought);
-            DefDatabase<ThoughtDef>.Add(ChildNearOtherChildrenThought);
-        }
-
-        public static int GetMoodBonus() {
-            return DimorphismInit.FemaleNearChildMoodBonus;
-        }
-    }
-
-    // MapComponent to periodically check for nearby children and apply mood buff
-    public class ChildProximityMapComponent : MapComponent {
-        private int tickCounter = 0;
-
-        public ChildProximityMapComponent(Map map) : base(map) {
-        }
-
-        public override void MapComponentTick() {
-            base.MapComponentTick();
-            tickCounter++;
-
-            // Only check every CHECK_INTERVAL ticks for performance
-            if (tickCounter < ChildProximityMoodSystem.CHECK_INTERVAL) return;
-            tickCounter = 0;
-
-            // Check all colonist pawns on this map
-            foreach (Pawn pawn in map.mapPawns.FreeColonistsSpawned) {
-                // Only apply to humanlike pawns
-                if (!pawn.RaceProps.Humanlike) continue;
-
-                // Need a valid needs tracker and mood
-                if (pawn.needs?.mood?.thoughts?.memories == null) continue;
-
-                // Check if pawn has age tracker
-                if (pawn.ageTracker == null) continue;
-
-                float pawnAge = pawn.ageTracker.AgeBiologicalYears;
-                bool pawnIsChild = pawnAge < 13;
-                bool pawnIsAdultWoman = !pawnIsChild && pawn.gender == Gender.Female;
-
-                // Skip if this is a male adult or child male (they don't get either buff)
-                if (!pawnIsChild && !pawnIsAdultWoman) continue;
-
-                bool hasNearbyRelevantChild = false;
-
-                foreach (Pawn otherPawn in map.mapPawns.AllPawnsSpawned) {
-                    // Skip self
-                    if (otherPawn == pawn) continue;
-
-                    // Check if it's a child (age < 13)
-                    if (otherPawn.RaceProps.Humanlike && 
-                        otherPawn.ageTracker != null && 
-                        otherPawn.ageTracker.AgeBiologicalYears < 13) {
-
-                        // Check distance
-                        float distance = pawn.Position.DistanceTo(otherPawn.Position);
-                        if (distance <= ChildProximityMoodSystem.CHILD_PROXIMITY_RADIUS) {
-                            hasNearbyRelevantChild = true;
-                            break;
-                        }
-                    }
-                }
-
-                // Apply appropriate mood buff
-                if (hasNearbyRelevantChild) {
-                    if (pawnIsAdultWoman) {
-                        // Adult woman near children
-                        ChildProximityMoodSystem.NearChildThought.stages[0].baseMoodEffect = ChildProximityMoodSystem.GetMoodBonus();
-                        pawn.needs.mood.thoughts.memories.TryGainMemory(ChildProximityMoodSystem.NearChildThought);
-                    } else if (pawnIsChild) {
-                        // Child near other children - uses same configured value as adult women
-                        ChildProximityMoodSystem.ChildNearOtherChildrenThought.stages[0].baseMoodEffect = ChildProximityMoodSystem.GetMoodBonus();
-                        pawn.needs.mood.thoughts.memories.TryGainMemory(ChildProximityMoodSystem.ChildNearOtherChildrenThought);
-                    }
-                }
-            }
-        }
-    }
-
-    // Patch to add our MapComponent to all maps
-    [HarmonyPatch(typeof(Map), nameof(Map.FinalizeInit))]
-    public static class Map_FinalizeInit_Patch {
-        public static void Postfix(Map __instance) {
-            __instance.components.Add(new ChildProximityMapComponent(__instance));
-        }
-    }
 
     // Patch to boost mood effects based on gender - using base Thought class
     [HarmonyPatch(typeof(Thought), "MoodOffset")]
@@ -670,10 +588,12 @@ namespace Dimorphism {
             "SleptInImpressiveBedroom"
         };
 
-        public static void Postfix(Thought __instance, ref float __result) {
-            // Only boost positive mood effects
-            if (__result <= 0) return;
+        // Happy Youngsters from Biotech - boost for females
+        private static readonly HashSet<string> HappyYoungstersThoughts = new HashSet<string> {
+            "YoungstersHappy"
+        };
 
+        public static void Postfix(Thought __instance, ref float __result) {
             // Get the pawn who has this thought
             Pawn pawn = __instance.pawn;
             if (pawn == null || pawn.gender == Gender.None) return;
@@ -681,23 +601,54 @@ namespace Dimorphism {
             // Only apply to humanlike pawns
             if (!pawn.RaceProps.Humanlike) return;
 
-            // Only apply to adults (age >= 13)
-            if (pawn.ageTracker != null && pawn.ageTracker.AgeBiologicalYears < 13) return;
-
             // Check thought defName
             string defName = __instance.def?.defName;
             if (string.IsNullOrEmpty(defName)) return;
 
+            // Only boost positive mood effects
+            if (__result <= 0) return;
+
+            // Only apply to adults (age >= 13)
+            if (pawn.ageTracker != null && pawn.ageTracker.AgeBiologicalYears < 13) return;
+
             // Apply male alcohol boost
             if (pawn.gender == Gender.Male && AlcoholThoughts.Contains(defName)) {
+                float oldResult = __result;
                 __result *= DimorphismInit.MaleAlcoholMoodMultiplier;
             }
 
             // Apply female comfort/beauty boost
             if (pawn.gender == Gender.Female && ComfortBeautyThoughts.Contains(defName)) {
+                float oldResult = __result;
                 __result *= DimorphismInit.FemaleComfortBeautyMoodMultiplier;
+            }
+
+            // Apply female Happy Youngsters boost
+            if (pawn.gender == Gender.Female && HappyYoungstersThoughts.Contains(defName)) {
+                float oldResult = __result;
+                float multiplier = DimorphismInit.FemaleNearChildMoodBonus / 10f; // Convert setting to multiplier: 0 = 0x, 10 = 1x, 20 = 2x, 30 = 3x
+                __result *= multiplier;
             }
         }
     }
 
+    // Patch for final hit chance calculation - applies shooting accuracy multiplier
+    // Patches ShotReport.HitFactorFromShooter(Thing caster, float distance, float? acc)
+    public static class ShotReport_HitChanceFactor_Patch {
+        public static void Postfix(ref float __result, Thing caster, float distance, float? acc) {
+            if (caster == null) return;
+            
+            Pawn shooter = caster as Pawn;
+            if (shooter == null) return;
+            
+            // Only apply to humanlike pawns
+            if (!shooter.RaceProps.Humanlike) return;
+            
+            // Only apply to adults (age >= 13)
+            if (shooter.ageTracker != null && shooter.ageTracker.AgeBiologicalYears < 13) return;
+            
+            // Apply the shooting accuracy multiplier
+            __result *= DimorphismInit.ShootingAccuracyMultiplier;
+        }
+    }
 }
